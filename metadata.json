@@ -1,0 +1,8 @@
+{
+  "name": "Quality-Tech Health Platform",
+  "description": "A digitally enhanced framework for Total Quality Management (TQM) in health facilities, transforming academic standards into executive tools for hospital excellence.",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": []
+}
