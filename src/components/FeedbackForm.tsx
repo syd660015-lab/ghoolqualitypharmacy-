@@ -3,8 +3,6 @@ import { MessageSquare, BrainCircuit, Loader2 } from 'lucide-react';
 import { GoogleGenAI } from '@google/genai';
 import { cn } from '../lib/utils';
 
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-
 interface FeedbackFormProps {
   onAnalysisResult: (result: { sentiment: string; insights: string } | null, feedback: string) => void;
   className?: string;
@@ -19,6 +17,11 @@ export const FeedbackForm: React.FC<FeedbackFormProps> = ({ onAnalysisResult, cl
     
     setIsAnalyzing(true);
     try {
+      const apiKey = process.env.GEMINI_API_KEY;
+      if (!apiKey) {
+        throw new Error('API key is missing');
+      }
+      const ai = new GoogleGenAI({ apiKey });
       const response = await ai.models.generateContent({
         model: "gemini-3-flash-preview",
         contents: feedback,

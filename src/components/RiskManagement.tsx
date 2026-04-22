@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ShieldAlert, FileText, BarChart3, Clock, CheckCircle, AlertTriangle } from 'lucide-react';
-import { motion } from 'motion/react';
+import { motion, AnimatePresence } from 'motion/react';
 import { cn } from '../lib/utils';
 
 const incidentTypes = [
@@ -16,6 +16,21 @@ export const RiskManagement = () => {
     { id: 1, type: 'Medication Error', severity: 'High', status: 'In Review', date: '2026-04-20', description: 'Incorrect dosage of antibiotic administered.' },
     { id: 2, type: 'Technical Breakdown', severity: 'Medium', status: 'Resolved', date: '2026-04-18', description: 'HIS system offline for 15 minutes.' },
   ]);
+  const [isReporting, setIsReporting] = useState(false);
+  const [newReport, setNewReport] = useState({ type: 'Medication Error', severity: 'Medium', description: '' });
+
+  const addReport = () => {
+    if (!newReport.description) return;
+    const report = {
+      id: reports.length + 1,
+      ...newReport,
+      status: 'In Review',
+      date: new Date().toISOString().split('T')[0]
+    };
+    setReports([report, ...reports]);
+    setIsReporting(false);
+    setNewReport({ type: 'Medication Error', severity: 'Medium', description: '' });
+  };
 
   return (
     <div className="space-y-5">
@@ -24,10 +39,75 @@ export const RiskManagement = () => {
           <h1 className="text-xl font-bold text-slate-900 leading-none">Risk Management Module</h1>
           <p className="text-slate-500 text-xs mt-1 font-medium italic">Monitor, report, and analyze medical errors and facility risks.</p>
         </div>
-        <button className="bg-rose-600 text-white px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-widest flex items-center gap-2 hover:bg-rose-700 transition-colors shadow-sm">
+        <button 
+          onClick={() => setIsReporting(true)}
+          className="bg-rose-600 text-white px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-widest flex items-center gap-2 hover:bg-rose-700 transition-colors shadow-sm"
+        >
           <ShieldAlert size={16} /> Report Incident
         </button>
       </div>
+
+      <AnimatePresence>
+        {isReporting && (
+          <motion.div 
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            className="bg-white border-2 border-rose-100 rounded-lg overflow-hidden shadow-md"
+          >
+            <div className="p-5 space-y-4">
+              <h3 className="text-sm font-black uppercase tracking-widest text-rose-600">New Incident Report</h3>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="text-[10px] font-black uppercase text-slate-400 block mb-1">Type</label>
+                  <select 
+                    value={newReport.type}
+                    onChange={(e) => setNewReport({...newReport, type: e.target.value})}
+                    className="w-full p-2 bg-slate-50 border border-slate-200 rounded text-xs outline-none focus:ring-1 focus:ring-rose-500"
+                  >
+                    {incidentTypes.map(t => <option key={t}>{t}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className="text-[10px] font-black uppercase text-slate-400 block mb-1">Severity</label>
+                  <select 
+                    value={newReport.severity}
+                    onChange={(e) => setNewReport({...newReport, severity: e.target.value})}
+                    className="w-full p-2 bg-slate-50 border border-slate-200 rounded text-xs outline-none focus:ring-1 focus:ring-rose-500"
+                  >
+                    <option>High</option>
+                    <option>Medium</option>
+                    <option>Low</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label className="text-[10px] font-black uppercase text-slate-400 block mb-1">Description</label>
+                <textarea 
+                  value={newReport.description}
+                  onChange={(e) => setNewReport({...newReport, description: e.target.value})}
+                  className="w-full p-2 bg-slate-50 border border-slate-200 rounded text-xs outline-none focus:ring-1 focus:ring-rose-500 h-24 resize-none"
+                  placeholder="Describe what happened..."
+                />
+              </div>
+              <div className="flex gap-2 pt-2">
+                <button 
+                  onClick={addReport}
+                  className="flex-1 bg-rose-600 text-white py-2 rounded text-[10px] font-black uppercase tracking-widest hover:bg-rose-700 transition-colors"
+                >
+                  Submit Report
+                </button>
+                <button 
+                  onClick={() => setIsReporting(false)}
+                  className="px-4 py-2 bg-slate-100 text-slate-500 rounded text-[10px] font-black uppercase tracking-widest hover:bg-slate-200 transition-colors"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {[

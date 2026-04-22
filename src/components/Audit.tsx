@@ -13,12 +13,24 @@ const pharmaceuticalChecklist = [
 
 export const Audit = () => {
   const [completed, setCompleted] = useState<number[]>([]);
+  const [searchTerm, setSearchTerm] = useState('');
 
   const toggleComplete = (id: number) => {
     setCompleted(prev => 
       prev.includes(id) ? prev.filter(i => i !== id) : [...prev, id]
     );
   };
+
+  const resetAudit = () => {
+    if (confirm('هل أنت متأكد من بدء جلسة تدقيق جديدة؟ سيتم مسح جميع التقدم الحالي.')) {
+      setCompleted([]);
+    }
+  };
+
+  const filteredChecklist = pharmaceuticalChecklist.filter(item => 
+    item.text.toLowerCase().includes(searchTerm.toLowerCase()) || 
+    item.category.toLowerCase().includes(searchTerm.toLowerCase())
+  );
 
   return (
     <div className="space-y-5">
@@ -27,19 +39,25 @@ export const Audit = () => {
           <h1 className="text-xl font-bold text-slate-900 leading-none">Smart Auditing System</h1>
           <p className="text-slate-500 text-xs mt-1 font-medium">Conduct pharmaceutical inspections and facility audits digitally.</p>
         </div>
-        <button className="bg-blue-600 text-white px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-widest flex items-center gap-2 hover:bg-blue-700 transition-colors">
+        <button 
+          onClick={resetAudit}
+          className="bg-blue-600 text-white px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-widest flex items-center gap-2 hover:bg-blue-700 transition-colors"
+        >
           <ClipboardCheck size={16} /> New Audit Session
         </button>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <div className="lg:col-span-2 space-y-4">
-          <div className="bg-white p-3 rounded-lg border border-slate-200 flex items-center gap-3 shadow-sm">
+          <div className="bg-white p-3 rounded-lg border border-slate-200 flex items-center gap-3 shadow-sm focus-within:border-blue-400 transition-colors">
             <Search className="text-slate-400" size={16} />
             <input 
               type="text" 
-              placeholder="البحث في بنود التدقيق..." 
-              className="w-full outline-none bg-transparent text-sm text-slate-900"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder="البحث في بنود التدقيق أو التصنيفات..." 
+              className="w-full outline-none bg-transparent text-sm text-slate-900 font-sans"
+              dir="rtl"
             />
           </div>
 
@@ -48,8 +66,8 @@ export const Audit = () => {
               <span className="text-xs font-bold text-slate-700 uppercase tracking-widest">Pharmaceutical Inspection Checklist</span>
               <span className="text-[10px] font-bold text-blue-600 uppercase tracking-widest">{completed.length} / {pharmaceuticalChecklist.length} Completed</span>
             </div>
-            <div className="divide-y divide-slate-100">
-              {pharmaceuticalChecklist.map((item) => (
+            <div className="divide-y divide-slate-100 min-h-[300px]">
+              {filteredChecklist.length > 0 ? filteredChecklist.map((item) => (
                 <motion.div 
                   key={item.id}
                   layout
@@ -59,7 +77,7 @@ export const Audit = () => {
                     <button 
                       onClick={() => toggleComplete(item.id)}
                       className={cn(
-                        "w-5 h-5 rounded border-2 flex items-center justify-center transition-all",
+                        "w-5 h-5 rounded border-2 flex items-center justify-center transition-all shadow-sm",
                         completed.includes(item.id) 
                           ? 'bg-emerald-500 border-emerald-500 text-white' 
                           : 'border-slate-300 bg-white hover:border-blue-400'
@@ -83,7 +101,12 @@ export const Audit = () => {
                     </button>
                   </div>
                 </motion.div>
-              ))}
+              )) : (
+                <div className="p-12 flex flex-col items-center justify-center text-slate-400 opacity-50">
+                  <Search size={40} className="mb-2" />
+                  <p className="text-xs font-bold italic">No items match your search</p>
+                </div>
+              )}
             </div>
           </div>
         </div>
