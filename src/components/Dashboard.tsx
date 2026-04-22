@@ -7,6 +7,8 @@ import { Activity, Users, Clock, ShieldCheck, AlertTriangle, TrendingUp } from '
 import { motion } from 'motion/react';
 import { cn } from '../lib/utils';
 
+import { exportToCSV, exportToPDF } from '../lib/exportUtils';
+
 const data = [
   { name: 'Jan', performance: 85, satisfaction: 80, infections: 2 },
   { name: 'Feb', performance: 88, satisfaction: 82, infections: 1.5 },
@@ -14,6 +16,13 @@ const data = [
   { name: 'Apr', performance: 90, satisfaction: 88, infections: 1.1 },
   { name: 'May', performance: 95, satisfaction: 90, infections: 0.8 },
   { name: 'Jun', performance: 94, satisfaction: 92, infections: 0.7 },
+];
+
+const departmentStats = [
+  { dept: 'قسم الطوارئ', audit: '94%', risk: 'منخفضة جداً', xp: 85, status: 'ممتاز', sColor: 'bg-emerald-100 text-emerald-700' },
+  { dept: 'الصيدلية المركزية', audit: '98%', risk: 'منخفضة جداً', xp: 92, status: 'مثالي', sColor: 'bg-emerald-100 text-emerald-700' },
+  { dept: 'قسم العناية المركزة', audit: '78%', risk: 'متوسطة', xp: 70, status: 'قيد المراجعة', sColor: 'bg-amber-100 text-amber-700' },
+  { dept: 'العيادات الخارجية', audit: '85%', risk: 'منخفضة', xp: 90, status: 'جيد جداً', sColor: 'bg-blue-100 text-blue-700' },
 ];
 
 const StatCard = ({ title, value, icon: Icon, trend, color, borderColor }: any) => (
@@ -58,7 +67,28 @@ export const Dashboard = () => {
               <span>تحليل أداء الأقسام</span>
               <span className="text-[10px] bg-blue-100 text-blue-700 px-2 py-0.5 rounded font-bold uppercase tracking-widest">TQM Model</span>
             </h3>
-            <button className="text-[10px] text-blue-600 font-bold uppercase tracking-widest hover:underline">تصدير تقرير الاعتماد</button>
+            <div className="flex gap-2">
+              <button 
+                onClick={() => {
+                  const headers = ['القسم', 'التدقيق الرقمي', 'إدارة المخاطر', 'تقييم المرضى', 'الحالة'];
+                  const rows = departmentStats.map(r => [r.dept, r.audit, r.risk, `${r.xp}%`, r.status]);
+                  exportToCSV(headers, rows, 'تقرير_أداء_الأقسام');
+                }}
+                className="text-[10px] text-emerald-600 font-bold uppercase tracking-widest hover:underline px-2 py-1 bg-emerald-50 rounded border border-emerald-100"
+              >
+                CSV تصدير
+              </button>
+              <button 
+                onClick={() => {
+                  const headers = ['القسم', 'التدقيق الرقمي', 'إدارة المخاطر', 'تقييم المرضى', 'الحالة'];
+                  const rows = departmentStats.map(r => [r.dept, r.audit, r.risk, `${r.xp}%`, r.status]);
+                  exportToPDF(headers, rows, 'Department Performance Report', 'report_departments');
+                }}
+                className="text-[10px] text-blue-600 font-bold uppercase tracking-widest hover:underline px-2 py-1 bg-blue-50 rounded border border-blue-100"
+              >
+                PDF تصدير
+              </button>
+            </div>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-right border-collapse">
@@ -72,19 +102,14 @@ export const Dashboard = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 italic">
-                {[
-                  { dept: 'قسم الطوارئ', audit: '94%', risk: 'منخفضة جداً', xp: 85, status: 'ممتاز', sColor: 'bg-emerald-100 text-emerald-700' },
-                  { dept: 'الصيدلية المركزية', audit: '98%', risk: 'منخفضة جداً', xp: 92, status: 'مثالي', sColor: 'bg-emerald-100 text-emerald-700' },
-                  { dept: 'قسم العناية المركزة', audit: '78%', risk: 'متوسطة', xp: 70, status: 'قيد المراجعة', sColor: 'bg-amber-100 text-amber-700' },
-                  { dept: 'العيادات الخارجية', audit: '85%', risk: 'منخفضة', xp: 90, status: 'جيد جداً', sColor: 'bg-blue-100 text-blue-700' },
-                ].map((row, i) => (
+                {departmentStats.map((row, i) => (
                   <tr key={i} className="hover:bg-slate-50 transition-colors">
                     <td className="py-4 px-4 font-bold text-slate-900 not-italic">{row.dept}</td>
                     <td className="py-4 px-4 font-mono text-blue-600 font-bold">{row.audit}</td>
                     <td className="py-4 px-4 text-emerald-600 font-bold">{row.risk}</td>
                     <td className="py-4 px-4">
                       <div className="gauge-container w-24">
-                        <div className="gauge-fill bg-blue-500" style={{ width: `${row.xp}%` }} />
+                         <div className="gauge-fill bg-blue-500" style={{ width: `${row.xp}%` }} />
                       </div>
                     </td>
                     <td className="py-4 px-4">

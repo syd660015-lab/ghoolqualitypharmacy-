@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ShieldAlert, FileText, BarChart3, Clock, CheckCircle, AlertTriangle } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { cn } from '../lib/utils';
+import { exportToCSV, exportToPDF } from '../lib/exportUtils';
 
 const incidentTypes = [
   'Medication Error',
@@ -132,9 +133,33 @@ export const RiskManagement = () => {
 
       <div className="bg-white rounded-lg border border-slate-200 shadow-sm overflow-hidden">
         <div className="p-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
-          <h3 className="text-xs font-bold flex items-center gap-2 uppercase tracking-widest text-slate-700">
-            <BarChart3 size={16} className="text-blue-500" /> Recent Incident Logs
-          </h3>
+          <div className="flex items-center gap-4">
+            <h3 className="text-xs font-bold flex items-center gap-2 uppercase tracking-widest text-slate-700">
+              <BarChart3 size={16} className="text-blue-500" /> Recent Incident Logs
+            </h3>
+            <div className="flex gap-2">
+              <button 
+                onClick={() => {
+                  const headers = ['الحادثة', 'الوصف', 'الخطورة', 'التاريخ', 'الحالة'];
+                  const rows = reports.map(r => [r.type, r.description, r.severity, r.date, r.status]);
+                  exportToCSV(headers, rows, 'سجل_البلاغات');
+                }}
+                className="text-[9px] text-emerald-600 font-bold uppercase tracking-widest hover:underline px-2 py-0.5 bg-emerald-50/50 rounded border border-emerald-100"
+              >
+                CSV
+              </button>
+              <button 
+                onClick={() => {
+                  const headers = ['Type', 'Description', 'Severity', 'Date', 'Status'];
+                  const rows = reports.map(r => [r.type, r.description, r.severity, r.date, r.status]);
+                  exportToPDF(headers, rows, 'Risk Incident Report', 'incident_report');
+                }}
+                className="text-[9px] text-blue-600 font-bold uppercase tracking-widest hover:underline px-2 py-0.5 bg-blue-50/50 rounded border border-blue-100"
+              >
+                PDF
+              </button>
+            </div>
+          </div>
           <select className="text-[10px] font-black uppercase tracking-widest px-2 py-1 bg-white border border-slate-200 rounded outline-none cursor-pointer">
             <option>All Types</option>
             {incidentTypes.map(t => <option key={t}>{t}</option>)}
